@@ -1,0 +1,27 @@
+# Virtual environments
+.venv*/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Pytest
+.pytest_cache/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Streamlit secrets (keep config.toml)
+.streamlit/secrets.toml
+
+# Backup files
+*.bak

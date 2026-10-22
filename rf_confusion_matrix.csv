@@ -1,0 +1,26 @@
+,BENIGN,Bot,Bot - Attempted,DDoS,DoS GoldenEye,DoS GoldenEye - Attempted,DoS Hulk,DoS Hulk - Attempted,DoS Slowhttptest,DoS Slowhttptest - Attempted,DoS slowloris,DoS slowloris - Attempted,FTP-Patator,FTP-Patator - Attempted,Heartbleed,Infiltration,Infiltration - Attempted,PortScan,SSH-Patator,SSH-Patator - Attempted,Web Attack - Brute Force,Web Attack - Brute Force - Attempted,Web Attack - Sql Injection,Web Attack - XSS,Web Attack - XSS - Attempted
+BENIGN,491306,0,542,0,0,0,0,1,0,71,0,0,0,0,0,0,9,3441,0,0,0,0,0,0,0
+Bot,3,218,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Bot - Attempted,116,0,317,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0
+DDoS,0,0,0,28530,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS GoldenEye,1,0,0,0,2266,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS GoldenEye - Attempted,1,0,0,0,0,13,0,9,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS Hulk,1,0,0,0,0,0,47483,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS Hulk - Attempted,5,0,0,0,0,4,0,165,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS Slowhttptest,2,0,0,0,0,0,0,0,521,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS Slowhttptest - Attempted,18,0,0,0,0,0,0,0,0,983,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS slowloris,7,0,0,0,0,0,0,0,0,0,1193,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+DoS slowloris - Attempted,0,0,0,0,0,0,0,0,0,1,0,511,0,0,0,0,0,0,0,0,0,0,0,0,0
+FTP-Patator,0,0,0,0,0,0,0,0,0,0,0,0,1191,0,0,0,0,0,0,0,0,0,0,0,0
+FTP-Patator - Attempted,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0
+Heartbleed,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
+Infiltration,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0
+Infiltration - Attempted,1,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+PortScan,8,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47695,0,0,0,2,0,0,0
+SSH-Patator,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,889,0,0,0,0,0,0
+SSH-Patator - Attempted,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0
+Web Attack - Brute Force,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,0,0,0,0
+Web Attack - Brute Force - Attempted,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,259,0,0,102
+Web Attack - Sql Injection,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0
+Web Attack - XSS,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0
+Web Attack - XSS - Attempted,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,119,0,0,75
