@@ -153,3 +153,85 @@ def predict(model, X: pd.DataFrame, classes: list):
         confidence = proba.max(axis=1)
 
     return labels, confidence
+
+
+# ── EA-IDS 79-Feature Validation ────────────────────────────
+
+
+def validate_ea_ids_input(df: pd.DataFrame):
+    """Validate and adapt input DataFrame for EA-IDS 79-feature inference.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Raw input data (either EA-IDS canonical columns or CICFlowMeter columns).
+
+    Returns
+    -------
+    tuple[pd.DataFrame | None, pd.DataFrame | None, list[str], list[str]]
+        ``(features_df, metadata_df, errors, warnings)`` where *features_df*
+        contains exactly 79 numeric features in canonical order ready for EA-IDS
+        inference (or ``None`` if errors occurred).
+    """
+    from ea_ids_feature_adapter import (
+        adapt_cicflowmeter_to_ea_ids,
+        load_canonical_feature_names,
+        METADATA_COLUMNS,
+    )
+
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    if df is None or len(df) == 0:
+        errors.append("Uploaded file contains no data rows.")
+        return None, None, errors, warnings
+
+    canonical = load_canonical_feature_names()
+    extra_cols = [
+        col for col in df.columns
+        if col not in canonical and col not in METADATA_COLUMNS
+    ]
+    if extra_cols:
+        preview = ", ".join(extra_cols[:5])
+        suffix = f" ... and {len(extra_cols) - 5} more" if len(extra_cols) > 5 else ""
+        warnings.append(
+            f"Detected {len(extra_cols)} extra column(s) not in 79-feature canonical set: "
+            f"{preview}{suffix}. These will be excluded from model features."
+        )
+
+    try:
+        features_df, metadata_df = adapt_cicflowmeter_to_ea_ids(df)
+    except Exception as exc:
+        errors.append(str(exc))
+        return None, None, errors, warnings
+
+    # Check for non-numeric cells (values that were present as non-null strings/objects in raw input)
+    from ea_ids_feature_adapter import EA_IDS_TO_CIC_MAPPING
+    non_numeric_count = 0
+    bad_col_names = []
+    for col in features_df.columns:
+        raw_col = col if col in df.columns else EA_IDS_TO_CIC_MAPPING.get(col)
+        if raw_col is not None and raw_col in df.columns:
+            coerced = features_df[col].isna() & df[raw_col].notna()
+            cnt = int(coerced.sum())
+            if cnt > 0:
+                non_numeric_count += cnt
+                bad_col_names.append(col)
+
+    if non_numeric_count > 0:
+        warnings.append(
+            f"{non_numeric_count} non-numeric cell(s) detected in column(s): "
+            f"{', '.join(bad_col_names[:5])}. These will be imputed using the EA-IDS median imputer."
+        )
+
+    nan_count = int(features_df.isna().sum().sum())
+    if nan_count > non_numeric_count:
+        missing_count = nan_count - non_numeric_count
+        warnings.append(
+            f"{missing_count} missing or non-finite cell(s) detected. "
+            "These will be imputed using the EA-IDS training median imputer."
+        )
+
+    return features_df, metadata_df, errors, warnings
+
+

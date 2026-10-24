@@ -4,3 +4,4 @@ numpy
 scikit-learn
 joblib
 plotly
+tensorflow>=2.16.0,<2.23.0

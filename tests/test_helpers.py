@@ -14,7 +14,7 @@ import pytest
 # Ensure project root is importable
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from helpers import load_bundle, predict, validate_csv
+from helpers import load_bundle, predict, validate_csv, validate_ea_ids_input
 
 BUNDLE_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -176,3 +176,157 @@ class TestPredict:
         labels, confidence = predict(bundle["model"], X, bundle["classes"])
         assert len(labels) == 1
         assert labels[0] in bundle["classes"]
+
+
+# ── TestValidateEaIdsInput ──────────────────────────────────
+
+
+class TestValidateEaIdsInput:
+    def test_empty_dataframe_returns_error(self):
+        empty_df = pd.DataFrame()
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(empty_df)
+        assert feat_df is None
+        assert meta_df is None
+        assert any("no data" in e.lower() or "empty" in e.lower() for e in errors)
+
+    def test_missing_features_returns_error(self):
+        incomplete_df = pd.DataFrame({"src_port": [80], "dst_port": [443]})
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(incomplete_df)
+        assert feat_df is None
+        assert meta_df is None
+        assert any("missing" in e.lower() for e in errors)
+
+    def test_valid_cicflowmeter_input_adapts_to_79_features(self):
+        from ea_ids_feature_adapter import EA_IDS_TO_CIC_MAPPING, load_canonical_feature_names
+        canonical = load_canonical_feature_names()
+        # Build a valid row using snake_case
+        data = {cic_col: [1.0] for cic_col in EA_IDS_TO_CIC_MAPPING.values()}
+        data["src_ip"] = ["192.168.1.1"]
+        data["dst_ip"] = ["10.0.0.1"]
+        data["timestamp"] = ["2021-01-01 12:00:00"]
+        df = pd.DataFrame(data)
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert errors == []
+        assert feat_df is not None
+        assert len(feat_df.columns) == 79
+        assert list(feat_df.columns) == canonical
+        assert meta_df is not None
+        assert "src_ip" in meta_df.columns
+        assert meta_df["src_ip"].iloc[0] == "192.168.1.1"
+
+    def test_nan_values_produce_non_blocking_warning(self):
+        from ea_ids_feature_adapter import EA_IDS_TO_CIC_MAPPING
+        data = {cic_col: [np.nan] for cic_col in EA_IDS_TO_CIC_MAPPING.values()}
+        df = pd.DataFrame(data)
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert errors == []
+        assert feat_df is not None
+        assert len(feat_df) == 1
+        assert any("imputed" in w.lower() for w in warnings)
+
+    def test_legacy_54_feature_rejected_with_clear_explanation(self, features):
+        """A 54-feature legacy file must not be silently accepted and must explain missing features."""
+        data = {f: [1.0] for f in features}
+        df = pd.DataFrame(data)
+        assert len(df.columns) == 54
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert feat_df is None
+        assert len(errors) > 0
+        err_msg = errors[0].lower()
+        assert "54" in err_msg or "legacy" in err_msg
+        assert "missing" in err_msg
+        assert "79" in err_msg or "canonical" in err_msg
+
+    def test_extra_columns_produce_notice(self):
+        """Extra columns should not cause failure but produce a descriptive notice."""
+        from ea_ids_feature_adapter import load_canonical_feature_names
+        canonical = load_canonical_feature_names()
+        data = {col: [1.0] for col in canonical}
+        data["extra_column_1"] = ["extra_value"]
+        data["Label"] = ["BENIGN"]
+        df = pd.DataFrame(data)
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert errors == []
+        assert feat_df is not None
+        assert len(feat_df.columns) == 79
+        assert any("extra column" in w.lower() for w in warnings)
+
+    def test_non_numeric_values_produce_notice(self):
+        """Non-numeric values in feature columns should be coerced and flagged for median imputation."""
+        from ea_ids_feature_adapter import load_canonical_feature_names
+        canonical = load_canonical_feature_names()
+        data = {col: [1.0] for col in canonical}
+        data[canonical[0]] = ["non_numeric_string"]
+        df = pd.DataFrame(data)
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert errors == []
+        assert feat_df is not None
+        assert len(feat_df) == 1
+        assert any("non-numeric" in w.lower() for w in warnings)
+
+    def test_canonical_title_case_input_accepted(self):
+        """Direct 79-feature Title Case input should be accepted in canonical order."""
+        from ea_ids_feature_adapter import load_canonical_feature_names
+        canonical = load_canonical_feature_names()
+        data = {col: [42.0] for col in canonical}
+        df = pd.DataFrame(data)
+
+        feat_df, meta_df, errors, warnings = validate_ea_ids_input(df)
+        assert errors == []
+        assert feat_df is not None
+        assert list(feat_df.columns) == canonical
+        assert feat_df.shape == (1, 79)
+
+
+# ── TestPerClassEvaluationArtifacts ─────────────────────────
+
+
+class TestPerClassEvaluationArtifacts:
+    def test_per_class_comparison_csv_exists_and_valid(self):
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        csv_path = os.path.join(project_root, "captures", "evaluation", "ea_ids_per_class_comparison.csv")
+        assert os.path.exists(csv_path), "ea_ids_per_class_comparison.csv must exist"
+
+        df = pd.read_csv(csv_path)
+        assert len(df) == 25, f"Expected 25 classes, found {len(df)}"
+        assert "class" in df.columns
+        assert "support" in df.columns
+
+        expected_models = [
+            "Decision Tree",
+            "Random Forest",
+            "DT + RF Cascade (T=3)",
+            "Original DNN",
+            "Class-Weighted DNN",
+        ]
+        for m in expected_models:
+            assert f"{m}_precision" in df.columns
+            assert f"{m}_recall" in df.columns
+            assert f"{m}_f1" in df.columns
+
+    def test_confusion_matrices_json_exists_and_valid(self):
+        import json
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        json_path = os.path.join(project_root, "captures", "evaluation", "ea_ids_confusion_matrices.json")
+        assert os.path.exists(json_path), "ea_ids_confusion_matrices.json must exist"
+
+        with open(json_path, "r") as f:
+            cms = json.load(f)
+
+        expected_models = [
+            "Decision Tree",
+            "Random Forest",
+            "DT + RF Cascade (T=3)",
+            "Original DNN",
+            "Class-Weighted DNN",
+        ]
+        for m in expected_models:
+            assert m in cms, f"Missing confusion matrix for {m}"
+            matrix = np.array(cms[m])
+            assert matrix.shape == (25, 25), f"Expected 25x25 matrix for {m}, got {matrix.shape}"
+

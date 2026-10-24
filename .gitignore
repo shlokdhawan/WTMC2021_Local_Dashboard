@@ -25,3 +25,12 @@ Thumbs.db
 
 # Backup files
 *.bak
+
+# Large EA-IDS model files
+*random_forest_baseline.joblib
+models/ea_ids/random_forest_baseline.joblib
+
+# Scratch scripts and temporary tests
+scratch/
+
+

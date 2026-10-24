@@ -1,0 +1,62 @@
+{
+  "benchmark_type": "reconstructed_benchmark",
+  "raw_rows": 2100814,
+  "clean_rows": 2097671,
+  "duplicates_removed": 3143,
+  "cleaning_rule": "comb.drop_duplicates(ignore_index=True)",
+  "train_samples": 1468369,
+  "val_samples": 314651,
+  "test_samples": 314651,
+  "random_state": 42,
+  "files": {
+    "Monday-WorkingHours.csv": {
+      "rows": 371749,
+      "sample_sha256_1mb": "d6f83e233701ab89f950fb427fb42b6c0105f2dc3d1906ce11d3c46940d88f5d"
+    },
+    "Tuesday-WorkingHours.csv": {
+      "rows": 322003,
+      "sample_sha256_1mb": "f9d4be8f9323434502096e7066fb6af975400527126dc11adf5d33ffd801ac20"
+    },
+    "Wednesday-WorkingHours.csv": {
+      "rows": 496779,
+      "sample_sha256_1mb": "d15a93cd35cc5d2fa457a55517b0dd8b36905989fe8519fa28fafc92dded8549"
+    },
+    "Thursday-WorkingHours.csv": {
+      "rows": 362368,
+      "sample_sha256_1mb": "0b2e4e353c3e838059d374f1b0dee866fe83b18cd2bbaf9c77d7565b76f94b39"
+    },
+    "Friday-WorkingHours.csv": {
+      "rows": 547915,
+      "sample_sha256_1mb": "5101d552f640405a7fb31e8e977bca900b79b00a0be99af4141ee599768ee30a"
+    }
+  },
+  "canonical_features_count": 79,
+  "classes_count": 25,
+  "classes": [
+    "BENIGN",
+    "Bot",
+    "Bot - Attempted",
+    "DDoS",
+    "DoS GoldenEye",
+    "DoS GoldenEye - Attempted",
+    "DoS Hulk",
+    "DoS Hulk - Attempted",
+    "DoS Slowhttptest",
+    "DoS Slowhttptest - Attempted",
+    "DoS slowloris",
+    "DoS slowloris - Attempted",
+    "FTP-Patator",
+    "FTP-Patator - Attempted",
+    "Heartbleed",
+    "Infiltration",
+    "Infiltration - Attempted",
+    "PortScan",
+    "SSH-Patator",
+    "SSH-Patator - Attempted",
+    "Web Attack - Brute Force",
+    "Web Attack - Brute Force - Attempted",
+    "Web Attack - Sql Injection",
+    "Web Attack - XSS",
+    "Web Attack - XSS - Attempted"
+  ]
+}
