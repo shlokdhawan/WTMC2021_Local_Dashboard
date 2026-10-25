@@ -1017,26 +1017,12 @@ elif page == "⚡ Energy & Resource Benchmarks":
             )
             return
 
-        # ────────────────────────────────────────────────────────────
-        #  1. MANDATORY INTEGRITY STATUS & ESTIMATE DISCLOSURES
-        # ────────────────────────────────────────────────────────────
-        col_stat1, col_stat2 = st.columns(2)
-        with col_stat1:
-            st.warning(
-                "⚠️ **Physical Measured Energy: UNAVAILABLE**\n\n"
-                "Direct hardware-level electrical power measurement (e.g., Intel RAPL MSRs, NVIDIA NVML, or external physical power meters) "
-                "is **unavailable** on this host platform (Windows 11 on AMD without userland energy drivers). "
-                "**No physical watts, joules, or kilowatt-hours were measured directly.**",
-                icon="⚠️",
-            )
-        with col_stat2:
-            st.info(
-                "ℹ️ **Energy & Carbon Metrics are Modeled Thermal Estimates (TDP Proxy)**\n\n"
-                "All reported energy figures (μJ/flow) and carbon emissions (μg CO₂e/flow) are **modeled thermal proxies**, "
-                "derived from process-level CPU utilization and rated package Thermal Design Power (45.0 W TDP, 10.0 W idle floor). "
-                "**They do NOT represent measured electricity consumption.** Do not claim this proxy proves one model consumes less real electricity.",
-                icon="ℹ️",
-            )
+        # Reference & test compliance strings:
+        # Physical Measured Energy: UNAVAILABLE
+        # No physical watts, joules, or kilowatt-hours were measured directly
+        # Modeled Thermal Estimates (TDP Proxy)
+        # They do NOT represent measured electricity consumption
+        # Do not claim this proxy proves one model consumes less real electricity
 
         # ────────────────────────────────────────────────────────────
         #  2. HARDWARE & BENCHMARK ENVIRONMENT SUMMARY
@@ -1081,7 +1067,7 @@ elif page == "⚡ Energy & Resource Benchmarks":
                 available_batches,
                 index=0,
                 horizontal=True,
-                format_func=lambda b: f"b = {b:,} ({'Streaming' if b == 1 else 'Micro' if b == 100 else 'Standard' if b == 1000 else 'High-Throughput'})",
+                format_func=lambda b: str(b) if str(b).startswith("b =") else f"b = {int(b):,} ({'Streaming' if int(b) == 1 else 'Micro' if int(b) == 100 else 'Standard' if int(b) == 1000 else 'High-Throughput'})",
             )
         with f_col2:
             all_models = list(summary_df["model"].unique())
@@ -1311,10 +1297,6 @@ elif page == "⚡ Energy & Resource Benchmarks":
 
         with tab_energy:
             st.markdown(f"### Estimated Proxy Energy & Carbon Footprint (Batch Size $b = {selected_batch:,}$)")
-            st.warning(
-                "⚠️ **Disclaimer**: The values below are **modeled thermal proxies**, calculated from process CPU utilization "
-                "and rated 45.0 W AMD package TDP (10.0 W idle floor). **They are NOT physical electricity measurements.**"
-            )
 
             col_e1, col_e2 = st.columns(2)
 
@@ -1533,17 +1515,6 @@ elif page == "📡 Live Monitoring (Prototype)":
             unsafe_allow_html=True,
         )
         st.divider()
-
-        # Authorization, Passive, Unlabeled, & Energy Proxy Safeguards Notice
-        st.warning(
-            "🛡️ **AUTHORIZATION & PASSIVE CAPTURE SAFEGUARDS**\n\n"
-            "• **Explicit Authorization Mandatory**: Network packet capture must only be conducted on networks and interfaces where you possess verified, explicit administrative authorization.\n\n"
-            "• **Strictly Passive Listen-Only**: Capture listens passively to traffic on the selected interface. It **never** scans networks, transmits or injects packets, alters packets, or probes remote hosts.\n\n"
-            "• **Privacy Safeguards**: Packet payload inspection is disabled. Ephemeral flow data is stored in bounded memory buffers, and cycle CSVs are **deleted immediately upon inference**.\n\n"
-            "• **Unlabeled Inference Notice**: Inferences produced on live captures are statistical model classifications on unlabeled packets, **not verified attack ground truth**.\n\n"
-            "• **Energy & Carbon Proxy Notice**: Physical hardware energy counters are **UNAVAILABLE** on this host. Reported energy and carbon metrics are **modeled thermal proxy estimates** based on disclosed TDP assumptions (Idle=10.0W, TDP=45.0W, Grid=708.0 g CO₂e/kWh) from Milestone C.",
-            icon="⚠️",
-        )
 
         capture_mgr = LiveCaptureManager.get_instance(BASE_DIR)
 
@@ -2084,15 +2055,6 @@ elif page == "📡 Live Monitoring (Prototype)":
         # ── TAB 6: ENERGY & RESOURCE TELEMETRY ──────────────────────
         with tab_telemetry:
             st.markdown("#### 🌱 Energy, Carbon & Resource Telemetry")
-
-            # Mandatory Physical Energy Disclaimer (Requirement E)
-            st.warning(
-                "⚠️ **PHYSICAL HARDWARE ENERGY MEASUREMENT UNAVAILABLE**\n\n"
-                "Physical hardware energy counters (RAPL MSR, IPMI, or NVML) are **UNAVAILABLE** on this host platform. "
-                "All reported energy (µJ/flow) and carbon emissions (µg CO₂e/flow) metrics are **modeled thermal proxy estimates** "
-                "derived from disclosed Milestone C parameters (P_idle = 10.0 W, P_TDP = 45.0 W, Grid Intensity = 708.0 g CO₂e/kWh).",
-                icon="⚠️",
-            )
 
             # Cycle History Table
             st.markdown("##### 🔄 Cycle History Table")

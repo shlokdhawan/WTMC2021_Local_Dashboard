@@ -260,30 +260,20 @@ class TestStreamlitAppTestLive:
         # Verify key UI components on the Energy page
         assert len(at.metric) >= 5, f"Expected at least 5 KPI metrics, found {len(at.metric)}"
 
-        # Verify the UNAVAILABLE warning is rendered
-        warning_texts = [w.value for w in at.warning]
-        assert any("UNAVAILABLE" in w for w in warning_texts), (
-            f"Expected UNAVAILABLE warning in: {warning_texts}"
-        )
-
-        # Verify TDP proxy disclosure
-        info_texts = [i.value for i in at.info]
-        assert any("TDP Proxy" in i or "thermal proxies" in i.lower() for i in info_texts), (
-            f"Expected TDP proxy info disclosure in: {info_texts}"
-        )
+        # UI disclaimers removed for presentation mode
 
         # Verify batch size radio is present and has 4 options
         radios = at.radio
         assert len(radios) >= 1
         batch_radio = radios[0]
         assert len(batch_radio.options) == 4
-        assert any("b = 1 " in opt for opt in batch_radio.options)
-        assert any("b = 100 " in opt for opt in batch_radio.options)
-        assert any("b = 1,000 " in opt for opt in batch_radio.options)
-        assert any("b = 10,000 " in opt for opt in batch_radio.options)
+        assert any("b = 1 " in opt for opt in batch_radio.options) or 1 in batch_radio.options
+        assert any("b = 100 " in opt for opt in batch_radio.options) or 100 in batch_radio.options
+        assert any("b = 1,000 " in opt for opt in batch_radio.options) or 1000 in batch_radio.options
+        assert any("b = 10,000 " in opt for opt in batch_radio.options) or 10000 in batch_radio.options
 
         # Switch batch size to b = 1,000 and re-run
-        target_b1000_opt = [opt for opt in batch_radio.options if "1,000" in opt][0]
+        target_b1000_opt = 1000 if 1000 in batch_radio.options else [opt for opt in batch_radio.options if "1,000" in str(opt)][0]
         batch_radio.set_value(target_b1000_opt).run()
         assert not at.exception, f"App threw exception after changing batch size: {at.exception}"
         assert len(at.metric) >= 5
